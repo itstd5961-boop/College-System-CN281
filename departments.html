@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments - College System Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        /* Reuse Context Menu Styles */
+        .context-menu-container {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .three-dots-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            padding: 0 5px;
+        }
+
+        .context-menu-dropdown {
+            position: absolute;
+            right: 0;
+            top: 25px;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            border-radius: 6px;
+            width: 160px;
+            display: none;
+            z-index: 10;
+        }
+
+        .context-menu-dropdown.active {
+            display: block;
+        }
+
+        .context-menu-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .context-menu-item:hover {
+            background-color: var(--background-color);
+            color: var(--primary-color);
+        }
+
+        .context-menu-item a {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <!-- Management Section (Add/Edit Form) - Hidden by default or collapsible -->
+        <div id="manageSection" class="card" style="margin-bottom: 30px; display: none;">
+            <h2 id="formTitle">Add New Department</h2>
+            <form id="deptForm">
+                <input type="hidden" id="deptId"> <!-- Empty for Add, Value for Edit -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>Department EN Name</label>
+                        <input type="text" id="deptNameEn" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department AR Name</label>
+                        <input type="text" id="deptNameAr" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Head of Department</label>
+                    <input type="text" id="deptHead" class="form-control" required>
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-outline" onclick="toggleForm()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Department</button>
+                </div>
+            </form>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1>Departments</h1>
+            <button class="btn btn-primary" onclick="showAddForm()">+ Add Department</button>
+        </div>
+
+        <div id="deptGrid" class="grid-container">
+            <!-- Rendered by JS -->
+        </div>
+    </main>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', renderDepartments);
+
+        // --- Rendering ---
+        function renderDepartments() {
+            const grid = document.getElementById('deptGrid');
+            const depts = DataManager.getAll(DB_KEYS.DEPARTMENTS);
+
+            grid.innerHTML = '';
+
+            depts.forEach(d => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="badge" style="background: rgba(37,99,235,0.1); color: var(--primary-color); padding: 5px 10px; border-radius: 4px;">${d.id}</span>
+                        
+                        <div class="context-menu-container">
+                            <button class="three-dots-btn" onclick="toggleMenu(event, '${d.id}')">⋮</button>
+                            <div id="menu-${d.id}" class="context-menu-dropdown">
+                                <button class="context-menu-item" onclick="editDepartment('${d.id}')">Edit</button>
+                                <div class="context-menu-item"><a href="teachers.html?deptId=${d.id}">Teachers</a></div>
+                                <div class="context-menu-item"><a href="courses.html?deptId=${d.id}">Courses</a></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3>${d.nameEn}</h3>
+                        <h4 style="font-weight: 400; color: var(--text-secondary); margin-bottom: 20px;">${d.nameAr}</h4>
+                        <p><strong>Head:</strong> ${d.head}</p>
+                        <!-- Should show number of students here if we query Users by Department -->
+                        <p style="margin-top: 10px;"><small>Students: ${countStudents(d.nameEn)}</small></p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.addEventListener('click', closeAllMenus);
+        }
+
+        function countStudents(deptName) {
+            const users = DataManager.getAll(DB_KEYS.USERS);
+            return users.filter(u => u.department === deptName).length;
+        }
+
+        // --- Context Menu ---
+        function toggleMenu(e, id) {
+            e.stopPropagation();
+            closeAllMenus();
+            const menu = document.getElementById(`menu-${id}`);
+            if (menu) menu.classList.toggle('active');
+        }
+
+        function closeAllMenus() {
+            document.querySelectorAll('.context-menu-dropdown').forEach(m => m.classList.remove('active'));
+        }
+
+        // --- Form Logic ---
+        function toggleForm() {
+            const sec = document.getElementById('manageSection');
+            sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function showAddForm() {
+            document.getElementById('manageSection').style.display = 'block';
+            document.getElementById('deptForm').reset();
+            document.getElementById('deptId').value = '';
+            document.getElementById('formTitle').textContent = 'Add New Department';
+            window.scrollTo(0, 0);
+        }
+
+        function editDepartment(id) {
+            const depts = DataManager.getAll(DB_KEYS.DEPARTMENTS);
+            const d = depts.find(x => x.id === id);
+
+            if (d) {
+                document.getElementById('manageSection').style.display = 'block';
+                document.getElementById('deptId').value = d.id;
+                document.getElementById('deptNameEn').value = d.nameEn;
+                document.getElementById('deptNameAr').value = d.nameAr;
+                document.getElementById('deptHead').value = d.head;
+                document.getElementById('formTitle').textContent = 'Edit Department';
+                window.scrollTo(0, 0);
+            }
+        }
+
+        document.getElementById('deptForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const id = document.getElementById('deptId').value;
+            const nameEn = document.getElementById('deptNameEn').value;
+            const nameAr = document.getElementById('deptNameAr').value;
+            const head = document.getElementById('deptHead').value;
+
+            const depts = DataManager.getAll(DB_KEYS.DEPARTMENTS);
+
+            if (id) {
+                // Edit Mode
+                const index = depts.findIndex(x => x.id === id);
+                if (index !== -1) {
+                    depts[index] = { ...depts[index], nameEn, nameAr, head };
+                }
+            } else {
+                // Add Mode
+                const newId = 'dep_' + Math.floor(Math.random() * 1000); // Simple ID gen
+                depts.push({ id: newId, nameEn, nameAr, head });
+            }
+
+            DataManager.saveAll(DB_KEYS.DEPARTMENTS, depts);
+
+            // Allow name updates to reflect in UI immediately implies we might need to refresh data 
+            // but for simplicity just re-render
+            renderDepartments();
+            toggleForm();
+        });
+    </script>
+</body>
+
+</html>

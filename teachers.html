@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teachers - College System Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: var(--surface-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--background-color);
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div style="margin-bottom: 20px;">
+            <a href="departments.html" style="display: inline-flex; align-items: center; gap: 5px;">← Back to
+                Departments</a>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1 id="pageTitle">Department Teachers</h1>
+            <button class="btn btn-primary" onclick="showAddForm()">+ Add Teacher</button>
+        </div>
+
+        <!-- Add/Edit Form -->
+        <div id="manageSection" class="card" style="margin-bottom: 30px; display: none;">
+            <h3 id="formTitle">Add Teacher</h3>
+            <form id="teacherForm">
+                <input type="hidden" id="teacherId"> <!-- Real ID for edits -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>ID</label>
+                        <input type="text" id="t_id" class="form-control" required placeholder="T-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Degree</label>
+                        <select id="t_degree" class="form-control">
+                            <option>PhD</option>
+                            <option>Master</option>
+                            <option>Bachelor</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>English Name</label>
+                        <input type="text" id="t_nameEn" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Arabic Name</label>
+                        <input type="text" id="t_nameAr" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Prefix (Dr/Mr/Ms)</label>
+                    <input type="text" id="t_prefix" class="form-control" required>
+                </div>
+
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-outline" onclick="toggleForm()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table -->
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name (EN)</th>
+                        <th>Name (AR)</th>
+                        <th>Degree</th>
+                        <th>Prefix</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="teacherTable">
+                    <!-- JS Rendered -->
+                </tbody>
+            </table>
+            <p id="emptyMsg" class="text-center" style="margin-top: 20px; color: var(--text-secondary); display: none;">
+                No teachers found for this department.</p>
+        </div>
+    </main>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentDeptId = urlParams.get('deptId');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!currentDeptId) {
+                alert('No Department Selected! Redirecting...');
+                window.location.href = 'departments.html';
+                return;
+            }
+
+            // Set Title
+            const depts = DataManager.getAll(DB_KEYS.DEPARTMENTS);
+            const d = depts.find(x => x.id === currentDeptId);
+            if (d) document.getElementById('pageTitle').textContent = `Teachers: ${d.nameEn}`;
+
+            renderTeachers();
+        });
+
+        function renderTeachers() {
+            const tbody = document.getElementById('teacherTable');
+            const allTeachers = DataManager.getAll(DB_KEYS.TEACHERS) || [];
+
+            // Filter by Dept
+            const teachers = allTeachers.filter(t => t.deptId === currentDeptId);
+
+            tbody.innerHTML = '';
+
+            if (teachers.length === 0) {
+                document.getElementById('emptyMsg').style.display = 'block';
+                return;
+            } else {
+                document.getElementById('emptyMsg').style.display = 'none';
+            }
+
+            teachers.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${t.id}</td>
+                    <td>${t.nameEn}</td>
+                    <td>${t.nameAr}</td>
+                    <td>${t.degree}</td>
+                    <td>${t.prefix}</td>
+                    <td>
+                        <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;" onclick="editTeacher('${t.id}')">Edit</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Form Utils
+        function toggleForm() {
+            const sec = document.getElementById('manageSection');
+            sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function showAddForm() {
+            document.getElementById('manageSection').style.display = 'block';
+            document.getElementById('teacherForm').reset();
+            // Allow manual ID entry or generate
+            document.getElementById('t_id').disabled = false;
+            document.getElementById('formTitle').textContent = 'Add Teacher';
+        }
+
+        function editTeacher(id) {
+            const all = DataManager.getAll(DB_KEYS.TEACHERS);
+            const t = all.find(x => x.id === id);
+
+            if (t) {
+                document.getElementById('manageSection').style.display = 'block';
+                document.getElementById('t_id').value = t.id;
+                document.getElementById('t_id').disabled = true; // Cannot change ID
+                document.getElementById('t_nameEn').value = t.nameEn;
+                document.getElementById('t_nameAr').value = t.nameAr;
+                document.getElementById('t_degree').value = t.degree;
+                document.getElementById('t_prefix').value = t.prefix;
+                document.getElementById('formTitle').textContent = 'Edit Teacher';
+            }
+        }
+
+        document.getElementById('teacherForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const id = document.getElementById('t_id').value;
+            const nameEn = document.getElementById('t_nameEn').value;
+            const nameAr = document.getElementById('t_nameAr').value;
+            const degree = document.getElementById('t_degree').value;
+            const prefix = document.getElementById('t_prefix').value;
+
+            let all = DataManager.getAll(DB_KEYS.TEACHERS) || [];
+            const index = all.findIndex(x => x.id === id);
+
+            if (index !== -1) {
+                // Update
+                // Note: If ID was disabled, we trust the hidden value/disabled value
+                all[index] = { ...all[index], nameEn, nameAr, degree, prefix };
+            } else {
+                // Create
+                all.push({ id, deptId: currentDeptId, nameEn, nameAr, degree, prefix });
+            }
+
+            DataManager.saveAll(DB_KEYS.TEACHERS, all);
+            renderTeachers();
+            toggleForm();
+        });
+    </script>
+</body>
+
+</html>

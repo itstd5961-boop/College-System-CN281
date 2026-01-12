@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Activities - College System Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        /* Context Menu Styles */
+        .context-menu-container {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .three-dots-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            padding: 0 5px;
+        }
+
+        .context-menu-dropdown {
+            position: absolute;
+            right: 0;
+            top: 25px;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            border-radius: 6px;
+            width: 150px;
+            display: none;
+            /* Hidden by default */
+            z-index: 10;
+        }
+
+        .context-menu-dropdown.active {
+            display: block;
+        }
+
+        .context-menu-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .context-menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .context-menu-item:hover {
+            background-color: var(--background-color);
+            color: var(--primary-color);
+        }
+
+        /* Read Status Styles */
+        .card.read-status-true {
+            opacity: 0.7;
+            background-color: var(--background-color);
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1>College Activities & News</h1>
+            <!-- Add Button (Optional, but good for testing) -->
+            <button class="btn btn-primary" onclick="addMockActivity()">+ New Activity</button>
+        </div>
+
+        <!-- Grid Container -->
+        <div id="activitiesGrid" class="grid-container">
+            <!-- Cards rendered by JS -->
+        </div>
+    </main>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', renderActivities);
+
+        function renderActivities() {
+            const grid = document.getElementById('activitiesGrid');
+            const activities = DataManager.getAll(DB_KEYS.ACTIVITIES);
+
+            grid.innerHTML = '';
+
+            if (activities.length === 0) {
+                grid.innerHTML = '<p class="text-center" style="grid-column: 1/-1;">No activities found.</p>';
+                return;
+            }
+
+            activities.forEach(item => {
+                const card = document.createElement('div');
+                card.className = `card ${item.read ? 'read-status-true' : ''}`;
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span style="font-size: 0.9rem; color: var(--text-secondary);">${item.date}</span>
+                        
+                        <div class="context-menu-container">
+                            <button class="three-dots-btn" onclick="toggleMenu(event, ${item.id})">⋮</button>
+                            <div id="menu-${item.id}" class="context-menu-dropdown">
+                                <button class="context-menu-item" onclick="viewDetail(${item.id})">Detail</button>
+                                <button class="context-menu-item" onclick="toggleRead(${item.id})">${item.read ? 'Mark Unread' : 'Mark Read'}</button>
+                                <button class="context-menu-item" onclick="deleteActivity(${item.id})" style="color: var(--danger-color);">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">${item.title}</h3>
+                        <p style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                            ${item.content}
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <small>ID: ${item.id}</small>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Close menus when clicking outside
+            document.addEventListener('click', closeAllMenus);
+        }
+
+        // --- Context Menu State ---
+        function toggleMenu(e, id) {
+            e.stopPropagation(); // Prevent document click
+            closeAllMenus(); // Close others
+            const menu = document.getElementById(`menu-${id}`);
+            if (menu) menu.classList.toggle('active');
+        }
+
+        function closeAllMenus() {
+            document.querySelectorAll('.context-menu-dropdown').forEach(m => m.classList.remove('active'));
+        }
+
+        // --- Actions ---
+
+        function viewDetail(id) {
+            const activities = DataManager.getAll(DB_KEYS.ACTIVITIES);
+            const item = activities.find(a => a.id === id);
+            alert(`Title: ${item.title}\nDate: ${item.date}\n\n${item.content}`);
+        }
+
+        function toggleRead(id) {
+            const activities = DataManager.getAll(DB_KEYS.ACTIVITIES);
+            const index = activities.findIndex(a => a.id === id);
+            if (index !== -1) {
+                activities[index].read = !activities[index].read;
+                DataManager.saveAll(DB_KEYS.ACTIVITIES, activities);
+                renderActivities();
+            }
+        }
+
+        function deleteActivity(id) {
+            if (!confirm('Are you sure you want to delete this Activity?')) return;
+
+            const activities = DataManager.getAll(DB_KEYS.ACTIVITIES);
+            const filtered = activities.filter(a => a.id !== id);
+            DataManager.saveAll(DB_KEYS.ACTIVITIES, filtered);
+            renderActivities();
+        }
+
+        // Helper to add fake data for demonstration
+        function addMockActivity() {
+            const activities = DataManager.getAll(DB_KEYS.ACTIVITIES);
+            const newId = activities.length > 0 ? Math.max(...activities.map(a => a.id)) + 1 : 1;
+
+            DataManager.add(DB_KEYS.ACTIVITIES, {
+                id: newId,
+                title: 'New Activity ' + newId,
+                date: new Date().toISOString().split('T')[0],
+                content: 'This is a dynamically added activity card to demonstrate the Grid Layout and CRUD functionality.',
+                read: false
+            });
+            renderActivities();
+        }
+    </script>
+</body>
+
+</html>

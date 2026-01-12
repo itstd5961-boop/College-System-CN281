@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - College System Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <main class="container">
+        <div style="max-width: 600px; margin: 0 auto;">
+            <div class="card">
+                <h2 class="text-center" style="margin-bottom: 25px; color: var(--primary-color);">Student Registration
+                </h2>
+
+                <div id="registerError" class="alert"
+                    style="background-color: rgba(239, 68, 68, 0.1); color: var(--danger-color); border: 1px solid var(--danger-color);">
+                </div>
+
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label">Student ID</label>
+                        <input type="text" id="regId" class="form-control" required placeholder="e.g. 2025001">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label class="form-label">English Name</label>
+                            <input type="text" id="regNameEn" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Arabic Name</label>
+                            <input type="text" id="regNameAr" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="regEmail" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="regPass" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <select id="regDept" class="form-control" required>
+                            <option value="">Select Department...</option>
+                            <!-- Options filled by JS -->
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label class="form-label">Gender</label>
+                            <select id="regGender" class="form-control" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Birth Date</label>
+                            <input type="date" id="regDob" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary"
+                        style="width: 100%; margin-top: 10px;">Register</button>
+
+                    <p class="text-center mt-4">
+                        Already have an account? <a href="login.html">Login here</a>
+                    </p>
+                </form>
+
+                <hr style="margin: 40px 0; border: 0; border-top: 1px solid var(--border-color);">
+
+                <!-- Manage Student Section (Search/Delete) -->
+                <h2 class="text-center" style="margin-bottom: 25px; color: var(--secondary-color);">Manage Student</h2>
+
+                <div class="form-group">
+                    <label class="form-label">Search by Student ID</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="searchId" class="form-control" placeholder="Enter Student ID">
+                        <button type="button" id="searchBtn" class="btn btn-outline">Search</button>
+                    </div>
+                </div>
+
+                <div id="searchResult"
+                    style="display: none; background-color: var(--background-color); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 20px;">
+                    <h4 style="margin-top: 0;">Student Found:</h4>
+                    <p><strong>Name:</strong> <span id="foundName"></span></p>
+                    <p><strong>Department:</strong> <span id="foundDept"></span></p>
+                    <button type="button" id="deleteBtn" class="btn btn-primary"
+                        style="background-color: var(--danger-color); margin-top: 10px;">Delete Student</button>
+                </div>
+                <div id="searchError" class="alert" style="margin-top: 20px; color: var(--danger-color);">Student not
+                    found.</div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+
+    <script>
+        // Populate Departments Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const deptSelect = document.getElementById('regDept');
+            const departments = DataManager.getAll(DB_KEYS.DEPARTMENTS);
+
+            departments.forEach(dept => {
+                const opt = document.createElement('option');
+                opt.value = dept.nameEn; // Storing Name as per requirements (or ID)
+                opt.textContent = dept.nameEn;
+                deptSelect.appendChild(opt);
+            });
+        });
+
+        // Registration Logic
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const errorBox = document.getElementById('registerError');
+            errorBox.style.display = 'none';
+
+            // Gather Data
+            const newUser = {
+                studentId: document.getElementById('regId').value,
+                name: document.getElementById('regNameEn').value, // Primary display name
+                nameAr: document.getElementById('regNameAr').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPass').value,
+                department: document.getElementById('regDept').value,
+                gender: document.getElementById('regGender').value,
+                dob: document.getElementById('regDob').value,
+                // Add a placeholder image based on gender
+                image: document.getElementById('regGender').value === 'Male'
+                    ? 'https://cdn-icons-png.flaticon.com/512/2922/2922510.png'
+                    : 'https://cdn-icons-png.flaticon.com/512/2922/2922561.png'
+            };
+
+            // Basic Check: User ID already exists?
+            const existingUsers = DataManager.getAll(DB_KEYS.USERS);
+            if (existingUsers.some(u => u.studentId === newUser.studentId)) {
+                errorBox.textContent = 'Error: Student ID already registered.';
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            // Save
+            DataManager.add(DB_KEYS.USERS, newUser);
+
+            // Redirect to Login
+            alert('Registration Successful! Please login.');
+            window.location.href = 'login.html';
+        });
+
+        // Search & Delete Logic
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const id = document.getElementById('searchId').value.trim();
+            const resultBox = document.getElementById('searchResult');
+            const errorBox = document.getElementById('searchError');
+
+            if (!id) return;
+
+            const users = DataManager.getAll(DB_KEYS.USERS);
+            const user = users.find(u => u.studentId === id);
+
+            if (user) {
+                errorBox.style.display = 'none';
+                resultBox.style.display = 'block';
+                document.getElementById('foundName').textContent = user.name;
+                document.getElementById('foundDept').textContent = user.department;
+
+                // Bind Delete
+                document.getElementById('deleteBtn').onclick = () => {
+                    if (confirm('Are you sure you want to delete this student?')) {
+                        const newUsers = users.filter(u => u.studentId !== id);
+                        DataManager.saveAll(DB_KEYS.USERS, newUsers);
+                        alert('Student deleted successfully.');
+                        location.reload();
+                    }
+                };
+            } else {
+                resultBox.style.display = 'none';
+                errorBox.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>

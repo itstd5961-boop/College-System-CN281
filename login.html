@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - College System Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <main class="container" style="display: flex; align-items: center; justify-content: center; min-height: 60vh;">
+        <div class="card" style="width: 100%; max-width: 450px;">
+            <h2 class="text-center" style="margin-bottom: 25px; color: var(--primary-color);">Student Login</h2>
+
+            <div id="loginError" class="alert"
+                style="background-color: rgba(239, 68, 68, 0.1); color: var(--danger-color); border: 1px solid var(--danger-color);">
+                Invalid Credentials.
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Student ID</label>
+                    <input type="text" id="loginId" class="form-control" required placeholder="Enter ID">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="loginPass" class="form-control" required placeholder="Enter Password">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+
+                <div
+                    style="margin-top: 20px; text-align: center; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                    <small>Don't have an account?</small><br>
+                    <a href="register.html" style="font-weight: 600;">Create Student Account</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const id = document.getElementById('loginId').value;
+            const pass = document.getElementById('loginPass').value;
+            const errorBox = document.getElementById('loginError');
+
+            if (DataManager.login(id, pass)) {
+                // Success: Redirect to Profile
+                window.location.href = 'profile.html';
+            } else {
+                // Failure: Redirect to Home Page (Requirement)
+                alert('Invalid Credentials! Redirecting to Home...');
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+
+</html>

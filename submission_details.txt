@@ -1,0 +1,39 @@
+بيانات المشروع - مادة برمجة الإنترنت CN281
+
+---
+1. وظائف المشروع النهائية (Project Features):
+   - نظام مصادقة المستخدمين (Authentication System):
+     * تسجيل الدخول (Login) مع توجيه للصفحة الرئيسية في حال الخطأ.
+     * إنشاء حساب جديد (Registration).
+     * إدارة الطلاب (Student Management): البحث عن طالب وحذفه (Search & Delete).
+     * إدارة الملف الشخصي (Profile Management).
+   - لوحة تحكم شاملة (Dashboard): إدارة الأنشطة (Activities)، الأقسام (Departments)، المعلمين (Teachers)، والمقررات الدراسية (Courses).
+   - واجهة متجاوبة (Responsive Design): تعمل بكفاءة على جميع الأجهزة (كمبيوتر، تابلت، هاتف).
+   - الوضع الليلي والنهاري (Dark/Light Mode): إمكانية التبديل بين المظهرين.
+   - حفظ البيانات (Data Persistence): استخدام LocalStorage لحفظ البيانات وعدم فقدانها عند تحديث الصفحة.
+   - صفحات عامة: الرئيسية (Home)، من نحن (About Us)، اتصل بنا (Contact Us).
+
+---
+2. التقنيات المستخدمة (Technologies Used):
+   - HTML5
+   - CSS3 (Vanilla CSS with Custom Properties/Variables)
+   - JavaScript (ES6+)
+   - LocalStorage API
+
+---
+3. ملخص البرومبتات المستخدمة (Prompts Summary):
+   - "Create a modern university dashboard using HTML, CSS, and JS."
+   - "Implement a dark/light mode switcher with CSS variables."
+   - "Create an authentication system with login and registration pages using LocalStorage."
+   - "Design a responsive grid layout for dashboard modules (Activities, Departments, Teachers)."
+   - "Fix the sidebar navigation to be responsive."
+   - "Add data management functionality (Add, Edit, Delete) for Courses and Teachers."
+
+---
+4. رابط أداة الذكاء الاصطناعي (AI Tool Link):
+   - https://gemini.google.com/  (أو الرابط الخاص الذي تستخدمه)
+
+---
+5. رابط الكود البرمجي على GitHub:
+   - [INSERT_GITHUB_LINK_HERE]
+   (ملاحظة: يجب إنشاء حساب على GitHub ورفع الملفات ثم نسخ الرابط هنا حسب طلب الأستاذ)

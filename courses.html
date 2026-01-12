@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses - College System Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: var(--surface-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--background-color);
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div style="margin-bottom: 20px;">
+            <a href="departments.html" style="display: inline-flex; align-items: center; gap: 5px;">← Back to
+                Departments</a>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1 id="pageTitle">Department Courses</h1>
+            <button class="btn btn-primary" onclick="showAddForm()">+ Add Course</button>
+        </div>
+
+        <!-- Add/Edit Form -->
+        <div id="manageSection" class="card" style="margin-bottom: 30px; display: none;">
+            <h3 id="formTitle">Add Course</h3>
+            <form id="courseForm">
+                <input type="hidden" id="courseIdOld">
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>Course ID</label>
+                        <input type="text" id="c_id" class="form-control" required placeholder="CN281">
+                    </div>
+                    <div class="form-group">
+                        <label>Credits</label>
+                        <input type="number" id="c_credit" class="form-control" required min="1" max="6">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>English Name</label>
+                        <input type="text" id="c_nameEn" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Arabic Name</label>
+                        <input type="text" id="c_nameAr" class="form-control" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="c_status" class="form-control">
+                            <option value="Compulsory">Compulsory</option>
+                            <option value="Elective">Elective</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: center; gap: 10px; padding-top: 30px;">
+                        <input type="checkbox" id="c_active" style="width: 20px; height: 20px;">
+                        <label for="c_active" style="margin: 0; cursor: pointer;">Is Active?</label>
+                    </div>
+                </div>
+
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-outline" onclick="toggleForm()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table -->
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name (EN)</th>
+                        <th>Name (AR)</th>
+                        <th>Credits</th>
+                        <th>Status</th>
+                        <th>Active</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="courseTable">
+                    <!-- JS Rendered -->
+                </tbody>
+            </table>
+            <p id="emptyMsg" class="text-center" style="margin-top: 20px; color: var(--text-secondary); display: none;">
+                No courses found for this department.</p>
+        </div>
+    </main>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentDeptId = urlParams.get('deptId');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!currentDeptId) {
+                alert('No Department Selected! Redirecting...');
+                window.location.href = 'departments.html';
+                return;
+            }
+
+            const depts = DataManager.getAll(DB_KEYS.DEPARTMENTS);
+            const d = depts.find(x => x.id === currentDeptId);
+            if (d) document.getElementById('pageTitle').textContent = `Courses: ${d.nameEn}`;
+
+            renderCourses();
+        });
+
+        function renderCourses() {
+            const tbody = document.getElementById('courseTable');
+            const all = DataManager.getAll(DB_KEYS.COURSES) || [];
+
+            // Filter by Dept
+            const courses = all.filter(c => c.deptId === currentDeptId);
+
+            tbody.innerHTML = '';
+
+            if (courses.length === 0) {
+                document.getElementById('emptyMsg').style.display = 'block';
+                return;
+            } else {
+                document.getElementById('emptyMsg').style.display = 'none';
+            }
+
+            courses.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${c.id}</td>
+                    <td>${c.nameEn}</td>
+                    <td>${c.nameAr}</td>
+                    <td>${c.credit}</td>
+                    <td>${c.status}</td>
+                    <td>
+                        <span class="badge" style="background-color: ${c.isActive ? 'var(--success-color)' : 'var(--secondary-color)'}; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">
+                            ${c.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;" onclick="editCourse('${c.id}')">Edit</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function toggleForm() {
+            const sec = document.getElementById('manageSection');
+            sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function showAddForm() {
+            document.getElementById('manageSection').style.display = 'block';
+            document.getElementById('courseForm').reset();
+            document.getElementById('c_id').disabled = false;
+            document.getElementById('courseIdOld').value = '';
+            document.getElementById('formTitle').textContent = 'Add Course';
+        }
+
+        function editCourse(id) {
+            const all = DataManager.getAll(DB_KEYS.COURSES);
+            const c = all.find(x => x.id === id);
+
+            if (c) {
+                document.getElementById('manageSection').style.display = 'block';
+                document.getElementById('c_id').value = c.id;
+                document.getElementById('c_id').disabled = true; // Primary Key lock
+                document.getElementById('courseIdOld').value = c.id;
+
+                document.getElementById('c_nameEn').value = c.nameEn;
+                document.getElementById('c_nameAr').value = c.nameAr;
+                document.getElementById('c_credit').value = c.credit;
+                document.getElementById('c_status').value = c.status;
+                document.getElementById('c_active').checked = c.isActive;
+
+                document.getElementById('formTitle').textContent = 'Edit Course';
+            }
+        }
+
+        document.getElementById('courseForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const id = document.getElementById('c_id').value;
+            const nameEn = document.getElementById('c_nameEn').value;
+            const nameAr = document.getElementById('c_nameAr').value;
+            const credit = document.getElementById('c_credit').value;
+            const status = document.getElementById('c_status').value;
+            const isActive = document.getElementById('c_active').checked;
+
+            let all = DataManager.getAll(DB_KEYS.COURSES) || [];
+
+            // Note: Using ID as unique key. If editing, we match by the disabled ID input.
+            const index = all.findIndex(x => x.id === id);
+
+            if (index !== -1) {
+                // Update
+                all[index] = { ...all[index], nameEn, nameAr, credit, status, isActive };
+            } else {
+                // Create
+                all.push({ id, deptId: currentDeptId, nameEn, nameAr, credit, status, isActive });
+            }
+
+            DataManager.saveAll(DB_KEYS.COURSES, all);
+            renderCourses();
+            toggleForm();
+        });
+    </script>
+</body>
+
+</html>

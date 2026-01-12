@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - College System Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <main class="container">
+        <!-- Profile Container -->
+        <div id="profileContainer" class="card" style="max-width: 800px; margin: 0 auto; display: none;">
+            <div style="display: flex; gap: 40px; align-items: start;">
+
+                <!-- Profile Image -->
+                <div style="flex-shrink: 0; text-align: center;">
+                    <img id="p-image" src="" alt="Student Photo"
+                        style="width: 180px; height: 180px; border-radius: 50%; object-fit: cover; border: 4px solid var(--border-color); margin-bottom: 15px;">
+                    <div>
+                        <span class="badge" id="p-status"
+                            style="background-color: var(--success-color); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem;">Active
+                            Student</span>
+                    </div>
+                </div>
+
+                <!-- Info -->
+                <div style="flex-grow: 1;">
+                    <h1 id="p-name" style="color: var(--primary-color); margin-bottom: 5px;">Student Name</h1>
+                    <h3 id="p-nameAr" style="color: var(--text-secondary); font-weight: 400; margin-bottom: 20px;">الاسم
+                        بالعربي</h3>
+
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 15px;">
+
+                        <div
+                            style="display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                            <span style="font-weight: 600; color: var(--text-secondary);">Student ID:</span>
+                            <span id="p-id" style="font-weight: 700;">-</span>
+                        </div>
+
+                        <div
+                            style="display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                            <span style="font-weight: 600; color: var(--text-secondary);">Department:</span>
+                            <span id="p-dept">-</span>
+                        </div>
+
+                        <div
+                            style="display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                            <span style="font-weight: 600; color: var(--text-secondary);">Email:</span>
+                            <span id="p-email">-</span>
+                        </div>
+
+                        <div <div
+                            style="display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                            <span style="font-weight: 600; color: var(--text-secondary);">Birth Date:</span>
+                            <span id="p-dob">-</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                        <button id="deleteAccountBtn" class="btn"
+                            style="background-color: var(--danger-color); color: white;">Delete My Account</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Session Message -->
+        <div id="noSessionMsg" class="text-center" style="display: none; padding: 50px;">
+            <h2>You are not logged in.</h2>
+            <p style="margin-bottom: 20px;">Please login to view your profile.</p>
+            <a href="login.html" class="btn btn-primary">Go to Login</a>
+        </div>
+    </main>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = DataManager.getCurrentUser();
+
+            if (user) {
+                document.getElementById('profileContainer').style.display = 'block';
+
+                // Populate Data
+                document.getElementById('p-image').src = user.image || 'assets/images/placeholder.png';
+                document.getElementById('p-name').textContent = user.name;
+                document.getElementById('p-nameAr').textContent = user.nameAr;
+                document.getElementById('p-id').textContent = user.studentId;
+                document.getElementById('p-dept').textContent = user.department;
+                document.getElementById('p-email').textContent = user.email;
+                document.getElementById('p-dob').textContent = user.dob;
+
+                // Delete Logic
+                document.getElementById('deleteAccountBtn').addEventListener('click', () => {
+                    if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+                        const allUsers = DataManager.getAll(DB_KEYS.USERS);
+                        const newUsers = allUsers.filter(u => u.studentId !== user.studentId);
+                        DataManager.saveAll(DB_KEYS.USERS, newUsers);
+                        DataManager.logout();
+                        alert('Account deleted successfully.');
+                        window.location.href = 'index.html';
+                    }
+                });
+            } else {
+                document.getElementById('noSessionMsg').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - College System Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.875rem;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+        <h1 class="text-center" style="margin-bottom: 30px;">Contact Us</h1>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start;">
+
+            <!-- Contact Form -->
+            <div class="card">
+                <div id="successAlert" class="alert alert-success">It has been sent.</div>
+
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="contactName" class="form-label">Name</label>
+                        <input type="text" id="contactName" class="form-control" placeholder="Enter your name">
+                        <div id="nameError" class="error-message">Name must contain alphabetic characters and spaces
+                            only.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactEmail" class="form-label">Email</label>
+                        <input type="email" id="contactEmail" class="form-control" placeholder="Enter your email">
+                        <div id="emailError" class="error-message">Please enter a valid email address.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactMessage" class="form-label">Message</label>
+                        <textarea id="contactMessage" class="form-control" rows="5"
+                            placeholder="How can we help you?"></textarea>
+                        <div id="msgError" class="error-message">Message cannot be empty.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+                </form>
+            </div>
+
+            <!-- Map Location (Placeholder) -->
+            <div class="card"
+                style="height: 100%; min-height: 400px; padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+                <div
+                    style="background-color: #e2e8f0; flex: 1; display: flex; align-items: center; justify-content: center; color: var(--text-secondary);">
+                    <!-- Simulated Map -->
+                    <div class="text-center">
+                        <div style="font-size: 3rem; margin-bottom: 10px;">🗺️</div>
+                        <p>University of Benghazi Location</p>
+                        <small>(Google Maps Embed Placeholder)</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // Reset Errors
+            document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+            const alertBox = document.getElementById('successAlert');
+            alertBox.style.display = 'none';
+
+            // Inputs
+            const nameInput = document.getElementById('contactName');
+            const emailInput = document.getElementById('contactEmail');
+            const msgInput = document.getElementById('contactMessage');
+
+            let isValid = true;
+
+            // 1. Name Validation (Alphabetic + Spaces only)
+            const nameRegex = /^[A-Za-z\s]+$/;
+            if (!nameRegex.test(nameInput.value.trim())) {
+                document.getElementById('nameError').style.display = 'block';
+                isValid = false;
+            }
+
+            // 2. Email Validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(emailInput.value.trim())) {
+                document.getElementById('emailError').style.display = 'block';
+                isValid = false;
+            }
+
+            // 3. Message Validation
+            if (msgInput.value.trim() === '') {
+                document.getElementById('msgError').style.display = 'block';
+                isValid = false;
+            }
+
+            if (isValid) {
+                // Determine Success
+                alertBox.style.display = 'block';
+                this.reset();
+
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    alertBox.style.display = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+
+</html>
